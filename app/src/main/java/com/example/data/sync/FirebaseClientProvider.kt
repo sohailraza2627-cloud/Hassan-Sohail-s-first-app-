@@ -1,5 +1,6 @@
 package com.example.data.sync
 
+import android.annotation.SuppressLint
 import android.content.Context
 import com.example.R
 import com.google.firebase.FirebaseApp
@@ -26,6 +27,20 @@ object FirebaseClientProvider {
         }
         cachedConfigured = configured
         return configured
+    }
+
+    @SuppressLint("DiscouragedApi")
+    fun getDefaultWebClientId(context: Context): String? {
+        return try {
+            val resId = context.resources.getIdentifier(
+                "default_web_client_id",
+                "string",
+                context.packageName
+            )
+            if (resId != 0) context.getString(resId).takeIf { it.isNotBlank() } else null
+        } catch (_: Exception) {
+            null
+        }
     }
 
     fun getAuthOrNull(context: Context): FirebaseAuth? {

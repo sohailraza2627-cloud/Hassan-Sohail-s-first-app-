@@ -31,6 +31,7 @@ import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.exceptions.NoCredentialException
 import com.example.R
 import com.example.data.repository.GoogleSignInOutcome
+import com.example.data.sync.FirebaseClientProvider
 import com.example.ui.components.GoogleCard
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
@@ -74,11 +75,7 @@ fun AuthScreen(
     // Silent auto sign-in check on startup for returning Google users
     LaunchedEffect(isFirebaseConfigured, pendingGoogleUser) {
         if (!isFirebaseConfigured || pendingGoogleUser != null || !externalErrorMessage.isNullOrBlank()) return@LaunchedEffect
-        val clientId = try {
-            context.getString(R.string.default_web_client_id)
-        } catch (_: Exception) {
-            return@LaunchedEffect
-        }
+        val clientId = FirebaseClientProvider.getDefaultWebClientId(context) ?: return@LaunchedEffect
         try {
             val googleIdOption = GetGoogleIdOption.Builder()
                 .setFilterByAuthorizedAccounts(true)
@@ -113,9 +110,8 @@ fun AuthScreen(
             errorMessage = context.getString(R.string.auth_err_no_activity)
             return
         }
-        val clientId = try {
-            context.getString(R.string.default_web_client_id)
-        } catch (_: Exception) {
+        val clientId = FirebaseClientProvider.getDefaultWebClientId(context)
+        if (clientId == null) {
             errorMessage = context.getString(R.string.auth_err_missing_config)
             return
         }
